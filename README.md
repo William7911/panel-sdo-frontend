@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Panel SDO — Frontend Web (Next.js 16)
 
-## Getting Started
+Interfaz administrativa en TypeScript, React 19, Next.js 16 (App Router + Turbopack) y Tailwind CSS v4, conectada al backend NestJS mediante proxy en `/api/*` para mantener la cookie `httpOnly` en el mismo origen.
 
-First, run the development server:
+## Requisitos
+
+- Node.js 20+
+- Backend NestJS corriendo en `http://localhost:3001` (o URL configurada en `API_URL`)
+
+## Instalación y ejecución
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Desarrollo (puerto 3000)
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Producción
+```bash
+npm run build
+npm run start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copia `.env.example` a `.env.local` si el backend está en otra URL (`API_URL=https://tu-backend.com`).
 
-## Learn More
+## Rutas y funcionalidades
 
-To learn more about Next.js, take a look at the following resources:
+- `/login` — Inicio de sesión con cuentas demo y enlace a registro.
+- `/registro` — Registro de nuevos usuarios con validación y redirección automática al panel.
+- `/dashboard` *(protegida)* — Resumen ejecutivo con KPIs, gráficas propias (`AreaChart`, `DonutChart`, `BarList`) y actividad reciente.
+- `/clientes` *(protegida)* — Interfaz CRUD completa de **Clientes** (crear, listar, buscar, filtrar, paginar, editar y eliminar).
+- `/usuarios` *(protegida, rol `admin`)* — Gestión de usuarios, roles y activación.
+- `/perfil` *(protegida)* — Edición de perfil y cambio de contraseña.
+- `/ajustes` *(protegida)* — Preferencias locales y tema (`Claro`, `Oscuro`, `Sistema`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+La protección de rutas privadas se aplica en dos capas: en el edge/servidor mediante [proxy.ts](./proxy.ts) (verificando la cookie `sdo_token`) y en el cliente mediante `AuthProvider`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Calidad y verificación
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint        # ESLint
+npx tsc --noEmit    # Verificación de tipos TypeScript
+npm run build       # Build de producción
+```
